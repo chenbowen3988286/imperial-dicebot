@@ -13,6 +13,14 @@ To roll, type 'r' (corresponding to Roll) immediately followed by a number, like
 
 As you can see, adding more text to end of the message beyond the roll specification simply leaves a note on the end of the response, which can be handy and fun.
 
+## Random magical effects
+
+Type `!magic` to draw one random effect, or `!magic 3` to draw three.
+Each draw gives you a numbered list with no repeats, and doesn't change
+your dice stats. You can draw up to the number of effects in the list
+(currently 12). To customize the list for your table, edit `MAGIC_EFFECTS`
+in `bot.py` and restart the bot.
+
 # Add To Your Server
 To simply add this bot to your server as is, [have a server admin click this link](https://discordapp.com/oauth2/authorize?client_id=376921158420791297&scope=bot&permissions=285760) and authorize the bot on that server. This adds the instance that I run on my servers to your server as well, instead of going through the trouble of running your own bot. It will be sufficient for most basic purposes, you just won't be able to fully use the !report feature, because you won't be in my bot_admin file.
 

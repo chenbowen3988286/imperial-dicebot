@@ -12,6 +12,36 @@ dawn_regex = re.compile("^r(\d{1,3})(.*)", re.IGNORECASE)       ## Rolling Imper
 generic_regex = re.compile("^(\\d{0,4})d(\\d+)\s*([+-]\s*\\d+)?(.*)", re.IGNORECASE)
 dice_manager_dict = defaultdict(PlayerStats)
 
+MAGIC_EFFECTS = (
+    "Your shadow acts out your next move a heartbeat early.",
+    "A tiny rain cloud follows the tallest person in the room.",
+    "The next door you open smells of the sea.",
+    "Every coin in your pocket turns into a beetle until sunset.",
+    "Your footprints sprout daisies for the next minute.",
+    "A nearby animal offers you one piece of terrible advice.",
+    "The next lie you tell comes out in rhyme.",
+    "A key made of ice appears in your hand.",
+    "Your reflection waves goodbye and walks away.",
+    "For an hour, you can hear what the statues are thinking.",
+    "The nearest candle burns with a cold blue flame.",
+    "Your next sneeze releases a flock of paper birds.",
+)
+
+
+def draw_magic(amount):
+    limit = len(MAGIC_EFFECTS)
+    amount = amount.lstrip("0")
+    usage = f"Usage: !magic [count] (1 to {limit})"
+    if not amount.isdecimal() or len(amount) > len(str(limit)):
+        return usage
+    count = int(amount)
+    if not 1 <= count <= limit:
+        return usage
+
+    effects = random.sample(MAGIC_EFFECTS, count)
+    return "\n".join(f"{i}. {effect}" for i, effect in enumerate(effects, 1))
+
+
 class ImperialClient(discord.Client):
     async def on_ready(self):
         print("Logged and Loaded as", self.user)
@@ -37,6 +67,12 @@ class ImperialClient(discord.Client):
             message.content,
         ))
         if message.author == self.user:
+            return
+
+        parts = message.content.split(maxsplit=1)
+        if parts and parts[0].lower() == "!magic":
+            amount = parts[1].strip() if len(parts) > 1 else "1"
+            await message.channel.send(draw_magic(amount))
             return
 
         ## Regexs first as they are fast and it's casual coding time
@@ -106,7 +142,8 @@ class ImperialClient(discord.Client):
             self.admin = file.read().strip()
         self.run(token)
 
-intents = discord.Intents.default()
-intents.message_content = True
-client = ImperialClient(intents=intents)
-client.activate()
+if __name__ == "__main__":
+    intents = discord.Intents.default()
+    intents.message_content = True
+    client = ImperialClient(intents=intents)
+    client.activate()
